@@ -52,8 +52,8 @@ class Post(Base):
     
     # Relationships
     author = relationship("User", back_populates="posts")
-    parent_post = relationship("Post", remote_side=[id], backref="replies")
-    original_post = relationship("Post", remote_side=[id], backref="reposts")
+    parent_post = relationship("Post", remote_side=[id], foreign_keys=[parent_post_id], backref="replies")
+    original_post = relationship("Post", remote_side=[id], foreign_keys=[original_post_id], backref="reposts")
     
     def __repr__(self) -> str:
         """String representation of the Post model."""
