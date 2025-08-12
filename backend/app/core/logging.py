@@ -55,7 +55,7 @@ def configure_logging(
         processors.append(structlog.processors.JSONRenderer())
     else:
         processors.append(
-            structlog.dev.ConsoleRenderer(colors=True, exception_formatter=structlog.dev.exception_formatter)
+            structlog.dev.ConsoleRenderer(colors=True, exception_formatter=structlog.dev.default_exception_formatter)
         )
     
     structlog.configure(

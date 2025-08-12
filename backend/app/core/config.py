@@ -118,7 +118,10 @@ class Settings(BaseSettings):
     def assemble_cors_origins(cls, value: Any) -> List[str]:
         """Parse CORS origins from string or list."""
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",")]
+            # Handle empty string case
+            if not value.strip():
+                return []
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
     
     @field_validator("allowed_file_types", mode="before")
@@ -126,7 +129,10 @@ class Settings(BaseSettings):
     def assemble_file_types(cls, value: Any) -> List[str]:
         """Parse allowed file types from string or list."""
         if isinstance(value, str):
-            return [file_type.strip() for file_type in value.split(",")]
+            # Handle empty string case
+            if not value.strip():
+                return []
+            return [file_type.strip() for file_type in value.split(",") if file_type.strip()]
         return value
     
     @field_validator("secret_key")
