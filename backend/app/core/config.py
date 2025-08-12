@@ -49,18 +49,18 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = Field(default=7, description="Refresh token expiry in days")
     
     # CORS
-    cors_origins: List[str] = Field(
-        default=["http://localhost:3000", "http://127.0.0.1:3000"],
-        description="Allowed CORS origins"
+    cors_origins: str = Field(
+        default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000,http://127.0.0.1:8000",
+        description="Allowed CORS origins (comma-separated)"
     )
     cors_allow_credentials: bool = Field(default=True, description="Allow CORS credentials")
-    cors_allow_methods: List[str] = Field(
-        default=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        description="Allowed CORS methods"
+    cors_allow_methods: str = Field(
+        default="GET,POST,PUT,DELETE,OPTIONS",
+        description="Allowed CORS methods (comma-separated)"
     )
-    cors_allow_headers: List[str] = Field(
-        default=["*"],
-        description="Allowed CORS headers"
+    cors_allow_headers: str = Field(
+        default="*",
+        description="Allowed CORS headers (comma-separated)"
     )
     
     # Google Cloud Storage
@@ -79,9 +79,9 @@ class Settings(BaseSettings):
     
     # File Upload
     max_file_size: int = Field(default=10 * 1024 * 1024, description="Max file size in bytes (10MB)")
-    allowed_file_types: List[str] = Field(
-        default=["image/jpeg", "image/png", "image/gif", "image/webp"],
-        description="Allowed file MIME types"
+    allowed_file_types: str = Field(
+        default="image/jpeg,image/png,image/gif,image/webp",
+        description="Allowed file MIME types (comma-separated)"
     )
     upload_directory: str = Field(default="uploads", description="Local upload directory")
     
@@ -113,27 +113,35 @@ class Settings(BaseSettings):
     # Search
     search_index_name: str = Field(default="twitter_clone_posts", description="Search index name")
     
-    @field_validator("cors_origins", mode="before")
-    @classmethod
-    def assemble_cors_origins(cls, value: Any) -> List[str]:
-        """Parse CORS origins from string or list."""
-        if isinstance(value, str):
-            # Handle empty string case
-            if not value.strip():
-                return []
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
-        return value
+    @property
+    def cors_origins_list(self) -> List[str]:
+        """Get CORS origins as a list."""
+        if not self.cors_origins.strip():
+            return []
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
     
-    @field_validator("allowed_file_types", mode="before")
-    @classmethod
-    def assemble_file_types(cls, value: Any) -> List[str]:
-        """Parse allowed file types from string or list."""
-        if isinstance(value, str):
-            # Handle empty string case
-            if not value.strip():
-                return []
-            return [file_type.strip() for file_type in value.split(",") if file_type.strip()]
-        return value
+    @property
+    def cors_allow_methods_list(self) -> List[str]:
+        """Get CORS methods as a list."""
+        if not self.cors_allow_methods.strip():
+            return []
+        return [method.strip() for method in self.cors_allow_methods.split(",") if method.strip()]
+    
+    @property
+    def cors_allow_headers_list(self) -> List[str]:
+        """Get CORS headers as a list."""
+        if not self.cors_allow_headers.strip():
+            return []
+        if self.cors_allow_headers.strip() == "*":
+            return ["*"]
+        return [header.strip() for header in self.cors_allow_headers.split(",") if header.strip()]
+    
+    @property
+    def allowed_file_types_list(self) -> List[str]:
+        """Get allowed file types as a list."""
+        if not self.allowed_file_types.strip():
+            return []
+        return [file_type.strip() for file_type in self.allowed_file_types.split(",") if file_type.strip()]
     
     @field_validator("secret_key")
     @classmethod

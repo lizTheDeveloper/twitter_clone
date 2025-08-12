@@ -38,11 +38,11 @@ async def lifespan(app: FastAPI):
         logger.error("Failed to connect to database during startup")
         raise RuntimeError("Database connection failed")
     
-    # Check Redis connection
+    # Check Redis connection (optional for development)
     redis_connected = await check_redis_connection()
     if not redis_connected:
-        logger.error("Failed to connect to Redis during startup")
-        raise RuntimeError("Redis connection failed")
+        logger.warning("Redis connection failed - continuing without Redis (some features may be limited)")
+        # Don't raise error for development - Redis is optional
     
     logger.info("Application startup completed successfully")
     
@@ -66,10 +66,10 @@ app = FastAPI(
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=settings.cors_origins_list,
     allow_credentials=settings.cors_allow_credentials,
-    allow_methods=settings.cors_allow_methods,
-    allow_headers=settings.cors_allow_headers,
+    allow_methods=settings.cors_allow_methods_list,
+    allow_headers=settings.cors_allow_headers_list,
 )
 
 
@@ -271,9 +271,8 @@ async def detailed_health_check():
 
 
 # Import and include API routers
-# These will be added as we implement the features
-# from app.api.v1.api import api_router
-# app.include_router(api_router, prefix="/api/v1")
+from app.api.v1 import api_router
+app.include_router(api_router, prefix="/api/v1")
 
 
 if __name__ == "__main__":

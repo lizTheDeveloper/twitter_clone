@@ -11,6 +11,7 @@ import sys
 from typing import List, Optional
 
 from sqlalchemy.orm import Session
+from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.logging import get_logger
@@ -28,33 +29,33 @@ class MigrationManager:
     
     def ensure_migrations_table(self, session: Session) -> None:
         """Ensure the migrations tracking table exists."""
-        session.execute(f"""
+        session.execute(text(f"""
             CREATE TABLE IF NOT EXISTS {self.migrations_table} (
                 id SERIAL PRIMARY KEY,
                 version VARCHAR(255) UNIQUE NOT NULL,
                 applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
-        """)
+        """))
         session.commit()
     
     def get_applied_migrations(self, session: Session) -> List[str]:
         """Get list of applied migration versions."""
-        result = session.execute(f"SELECT version FROM {self.migrations_table} ORDER BY id")
+        result = session.execute(text(f"SELECT version FROM {self.migrations_table} ORDER BY id"))
         return [row[0] for row in result.fetchall()]
     
     def mark_migration_applied(self, session: Session, version: str) -> None:
         """Mark a migration as applied."""
         session.execute(
-            f"INSERT INTO {self.migrations_table} (version) VALUES (%s)",
-            (version,)
+            text(f"INSERT INTO {self.migrations_table} (version) VALUES (:version)"),
+            {"version": version}
         )
         session.commit()
     
     def mark_migration_rolled_back(self, session: Session, version: str) -> None:
         """Mark a migration as rolled back."""
         session.execute(
-            f"DELETE FROM {self.migrations_table} WHERE version = %s",
-            (version,)
+            text(f"DELETE FROM {self.migrations_table} WHERE version = :version"),
+            {"version": version}
         )
         session.commit()
     

@@ -33,6 +33,22 @@ twitter_clone/
 - PostgreSQL
 - Redis
 - Google Cloud Storage account
+- uv (Python package manager)
+
+### Environment Variables
+
+The application uses environment variables for configuration. Key variables include:
+
+**Backend (.env):**
+- `PORT`: Backend server port (default: 8000)
+- `DATABASE_URL`: PostgreSQL connection string
+- `REDIS_URL`: Redis connection string
+- `SECRET_KEY`: JWT secret key
+
+**Frontend (.env.local):**
+- `PORT`: Frontend server port (default: 3000)
+- `API_PORT`: Backend API port (default: 8000)
+- `NEXT_PUBLIC_API_URL`: Backend API URL
 
 ### Backend Setup
 
@@ -59,6 +75,10 @@ twitter_clone/
 
 5. Start the development server:
    ```bash
+   # Option 1: Using the start script (recommended)
+   ./scripts/start.sh
+   
+   # Option 2: Manual start
    source .env && uv run python -m uvicorn app.main:app --reload
    ```
 
@@ -82,8 +102,27 @@ twitter_clone/
 
 4. Start the development server:
    ```bash
+   # Option 1: Using the start script (recommended)
+   ./scripts/start.sh
+   
+   # Option 2: Manual start
    npm run dev
    ```
+
+### Unified Development Environment
+
+To start both backend and frontend together with proper environment variable handling:
+
+```bash
+# From the project root
+./scripts/start-dev.sh
+```
+
+This script will:
+- Start the backend on port 8000 (configurable via `PORT` env var)
+- Start the frontend on port 3000 (configurable via `PORT` env var)
+- Handle environment variable loading automatically
+- Provide health checks and status information
 
 ## Development Phases
 
